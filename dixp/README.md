@@ -2,7 +2,25 @@
 
 ## Overview
 
-DIXP is an AI-powered platform built on top of the Decision Rules Evaluation Service (DRES). It provides explainable and auditable insights into decision outcomes without altering the underlying deterministic rule engine.
+DIXP is an advanced AI-powered platform built on top of the Decision Rules Evaluation Service (DRES) that provides **explainable, auditable, and context-aware insights** into decision outcomes. Unlike traditional AI systems that make decisions, DIXP focuses exclusively on **explaining WHY decisions occurred** using existing data, rules, and execution traces.
+
+### Key Features
+
+- **🤖 AI-Powered Explanations**: Uses advanced language models to generate clear, human-readable explanations
+- **🔍 Retrieval-Augmented Generation (RAG)**: Educator Agent provides accurate information using a curated knowledge base
+- **💬 Conversational Context**: Maintains conversation history for context-aware interactions
+- **🏗️ MCP Architecture**: Model Context Protocol-based design with specialized agents and servers
+- **📊 Evidence-Based Responses**: All explanations cite specific rules, data points, and execution traces
+- **🔒 No Hallucination Guarantee**: Responses are grounded in actual system data and knowledge base
+- **🎯 Multi-Intent Support**: Handles outcome explanations, rule analysis, data verification, and educational queries
+
+### What Makes DIXP Unique
+
+- **AI Explains, Rules Decide**: The underlying DRES rule engine makes all decisions deterministically
+- **Zero Trust in AI**: AI never alters outcomes or makes autonomous decisions
+- **Auditable Explanations**: Every explanation can be traced back to specific rules and data
+- **Context Awareness**: Conversations maintain history for more relevant, contextual responses
+- **Educational Focus**: Dedicated RAG system for learning about the decision-making process
 
 ## Documentation
 
@@ -26,11 +44,80 @@ DIXP uses a Model Context Protocol (MCP) based architecture with specialized age
 
 ## Key Principles
 
-- AI does NOT make decisions
-- AI does NOT change outcomes
-- AI only explains WHY outcomes occurred using existing data
+DIXP operates on three fundamental principles that ensure trust and reliability:
 
-## Components
+### 🚫 AI Does NOT Make Decisions
+- The underlying DRES rule engine makes all decisions deterministically
+- AI only analyzes and explains existing decision outcomes
+- No autonomous decision-making capabilities
+
+### 🚫 AI Does NOT Change Outcomes
+- System never modifies decision logic or rule execution
+- Read-only access to databases and evaluation results
+- Preserves the integrity of the original decision process
+
+### ✅ AI ONLY Explains WHY Outcomes Occurred
+- Provides evidence-based explanations using actual data
+- Citations include specific rules, data points, and execution traces
+- All explanations are auditable and verifiable
+
+## Query Types Supported
+
+DIXP intelligently handles different types of natural language queries:
+
+### 📋 Outcome Explanations
+*"Why was record 123 rejected?"*
+- Analyzes evaluation results and execution traces
+- Explains contributing factors and rule applications
+- Provides evidence-based reasoning
+
+### 📊 Rule Analysis
+*"What rules apply to high-risk applications?"*
+- Explains rule criteria and thresholds
+- Details evaluation logic and decision factors
+- Focuses on rule-based decision making
+
+### 🔍 Data Verification
+*"Show me the data for record 123"*
+- Retrieves and displays database records
+- Presents raw data with key attributes
+- No DRES API calls required
+
+### 🎓 Educational Queries
+*"What is DIXP?"* or *"How does the system work?"*
+- Uses RAG retrieval for accurate information
+- Provides system documentation and explanations
+- No hallucination - grounded in knowledge base
+
+### 📈 Comparative Analysis
+*"How do approval rates compare between risk categories?"*
+- Analyzes patterns across multiple records
+- Provides statistical insights and trends
+- Supports business intelligence queries
+
+## Conversational AI Features
+
+DIXP maintains conversation history for context-aware interactions:
+
+### 💬 Context Preservation
+- Remembers previous queries within a conversation
+- Provides more relevant follow-up responses
+- Maintains conversation flow and coherence
+
+### 🗄️ Persistent Storage
+- Conversations stored in PostgreSQL database
+- Automatic fallback to in-memory storage
+- Conversation history accessible via API
+
+### 🎯 Smart Context Usage
+- Agents consider recent conversation history
+- More accurate intent classification
+- Contextual explanations and responses
+
+### 🔄 Conversation Management
+- Automatic conversation ID generation
+- RESTful API for conversation retrieval
+- Configurable history retention (default: 7 days)
 
 ### MCP Servers
 - MCP-DRES-SERVER: Calls DRES APIs
@@ -57,13 +144,43 @@ DIXP uses a Model Context Protocol (MCP) based architecture with specialized age
 
 ## RAG Setup (Educator Agent)
 
-The system includes a Retrieval-Augmented Generation (RAG) system for educational queries:
+DIXP includes a sophisticated **Retrieval-Augmented Generation (RAG) system** that powers the Educator Agent. This system provides accurate, factual information about the DIXP platform without hallucination by retrieving relevant content from a curated knowledge base.
+
+### How RAG Works
+
+1. **Knowledge Base**: Educational content is stored in `record.txt` containing comprehensive information about:
+   - System architecture and components
+   - Decision rules and evaluation criteria
+   - Processing flows and API endpoints
+   - Security considerations and performance characteristics
+
+2. **Vector Embeddings**: Content is converted to vector embeddings using Sentence Transformers (`all-MiniLM-L6-v2`)
+
+3. **Vector Database**: Embeddings are stored in ChromaDB for efficient similarity search
+
+4. **Retrieval Process**: When educational queries are received, the system:
+   - Generates query embeddings
+   - Finds most similar content in the vector database
+   - Retrieves top-k relevant chunks (default: 5)
+   - Provides retrieved content to the LLM for response generation
+
+5. **Response Generation**: The LLM generates responses using ONLY the retrieved content, ensuring factual accuracy
+
+### Key RAG Features
+
+- **No Hallucination**: Responses are grounded in actual knowledge base content
+- **Source Citations**: Responses include references to source materials
+- **Confidence Scoring**: Each response includes a confidence level
+- **Context Awareness**: Considers conversation history for more relevant responses
+- **Fallback Handling**: Gracefully handles queries outside the knowledge base
+
+### Setup Instructions
 
 1. **Ingest Knowledge Base:**
    ```bash
    # Linux/Mac
    ./ingest_rag.sh
-   
+
    # Windows
    python rag\rag_ingestor.py --file record.txt
    ```
@@ -73,7 +190,73 @@ The system includes a Retrieval-Augmented Generation (RAG) system for educationa
    python rag\rag_retriever.py --query "What is DIXP?"
    ```
 
-This creates a ChromaDB vector store with educational content from `record.txt`.
+3. **Verify Setup:**
+   ```bash
+   python test_educator.py
+   ```
+
+### RAG Configuration
+
+The RAG system can be configured in `config/config.json`:
+
+```json
+{
+  "rag": {
+    "vector_store": "chromadb",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "similarity_threshold": 0.7,
+    "max_results": 5
+  }
+}
+```
+
+### Educational Query Examples
+
+The Educator Agent handles queries like:
+- "What is DIXP?"
+- "How does the system work?"
+- "What are the decision rules?"
+- "Explain the risk classification system"
+- "How do I integrate with DIXP?"
+
+For queries outside the knowledge base, it responds: *"we don't have access to this data"* with low confidence.
+
+### Knowledge Base Content
+
+The RAG system uses `record.txt` as its knowledge base, containing comprehensive information about:
+
+- **System Architecture**: MCP servers, agents, and processing flows
+- **Decision Rules**: Complete rule definitions and evaluation criteria
+- **API Documentation**: Endpoint specifications and response formats
+- **Security & Performance**: Best practices and system characteristics
+- **Integration Guide**: Options for connecting with external systems
+
+The knowledge base is designed to provide accurate, factual information about DIXP without requiring external API calls.
+
+## Quick Start
+
+Get DIXP up and running in minutes:
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Set up environment variables
+echo "OPENAI_API_KEY=your-openai-api-key-here" > .env
+
+# 3. Ingest RAG knowledge base
+python rag/rag_ingestor.py --file record.txt
+
+# 4. Start the system
+python app.py
+
+# 5. Test with a query
+curl -X POST http://localhost:5000/query \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What is DIXP?"}'
+```
 
 ## Running the System
 
