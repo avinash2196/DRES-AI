@@ -1,0 +1,10 @@
+openai
+requests
+psycopg2-binary
+flask
+python-dotenv
+chromadb
+sentence-transformers
+langchain
+langchain-core
+langchain-community

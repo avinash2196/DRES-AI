@@ -1,0 +1,17 @@
+{
+  "dres_base_url": "http://localhost:8000",
+  "database": {
+    "host": "localhost",
+    "database": "demo",
+    "user": "demo",
+    "password": "demo"
+  },
+  "mcp_servers": {
+    "dres_server": {
+      "url": "http://localhost:3001"
+    },
+    "database_server": {
+      "url": "http://localhost:3002"
+    }
+  }
+}

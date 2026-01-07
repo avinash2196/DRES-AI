@@ -1,0 +1,26 @@
+# Environment variables
+.env
+
+# Logs and runtime files
+logs/
+.dixp_pids
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,106 @@
+# DIXP System Educational Records
+
+## System Overview
+The Decision Intelligence & Explainability Platform (DIXP) is an AI-powered system that provides explainable and auditable insights into decision outcomes without altering the underlying deterministic rule engine. It uses a Model Context Protocol (MCP) based architecture with specialized agents.
+
+## Key Principles
+- AI does NOT make decisions
+- AI does NOT change outcomes
+- AI only explains WHY outcomes occurred using existing data
+- All explanations are evidence-based and cite specific rules, data points, and execution traces
+
+## Architecture Components
+
+### MCP Servers
+- MCP-DRES-SERVER: Interfaces with the Decision Rules Evaluation Service APIs
+- MCP-DATABASE-SERVER: Provides read-only access to PostgreSQL database
+- Main API Server: RESTful endpoint for natural language queries
+
+### Specialized Agents
+1. Intent Classification Agent: Determines user query intent
+2. Data Planning Agent: Decides which APIs and databases to query
+3. Evaluation Retrieval Agent: Fetches evaluation results from DRES
+4. Database Verification Agent: Retrieves input records and rules
+5. Trace Analysis Agent: Analyzes debug notes and execution traces
+6. Explainability Agent: Generates final user explanations
+7. Educator Agent: Provides educational content using RAG retrieval
+
+## Decision Rules
+The system evaluates applications based on several key factors:
+
+### Credit Score Rules
+- RULE-001: Minimum credit score of 700 required
+- RULE-002: Scores below 650 result in automatic rejection
+- RULE-003: Scores between 650-699 require additional review
+
+### Income Rules
+- RULE-004: Minimum annual income of $50,000 required
+- RULE-005: Income verification must be completed
+
+### Debt-to-Income Ratio Rules
+- RULE-006: Maximum DTI ratio of 40% allowed
+- RULE-007: Ratios above 45% result in rejection
+- RULE-008: Ratios between 40-45% require manual review
+
+### Employment Rules
+- RULE-009: Employment status must be verified
+- RULE-010: Self-employed applicants need additional documentation
+
+## Risk Classification
+Applications are classified into risk categories:
+- LOW_RISK: Credit score > 750, DTI < 30%, Income > $80,000
+- MEDIUM_RISK: Credit score 700-750, DTI 30-40%, Income $50,000-$80,000
+- HIGH_RISK: Credit score < 700, DTI > 40%, Income < $50,000
+
+## Processing Flow
+1. User submits natural language query
+2. Intent Classification Agent determines query type
+3. Data Planning Agent decides what data to retrieve
+4. Evaluation Retrieval Agent gets DRES evaluation results
+5. Database Verification Agent fetches supporting data
+6. Trace Analysis Agent examines execution details
+7. Explainability Agent generates final response
+
+## API Endpoints
+- POST /query: Main query endpoint accepting natural language questions
+- GET /health: System health check
+- POST /call_tool: MCP server tool invocation (internal)
+
+## Response Format
+All responses follow a structured JSON format:
+{
+  "decision_outcome": "APPROVED|REJECTED|UNKNOWN",
+  "summary": "Brief explanation of the decision",
+  "key_contributing_factors": ["Factor 1", "Factor 2"],
+  "supporting_evidence": ["Rule ID: RULE-001", "Data point"],
+  "technical_notes": ["Timestamp", "Version info"]
+}
+
+## Error Handling
+- Invalid queries return 400 Bad Request
+- System errors return 500 Internal Server Error
+- Missing data returns appropriate "data not available" messages
+
+## Security Considerations
+- Read-only database access
+- No sensitive data exposure in responses
+- Input validation on all endpoints
+- Rate limiting and authentication can be added
+
+## Performance Characteristics
+- Typical response time: 2-5 seconds
+- Supports concurrent requests
+- Scales horizontally with additional MCP servers
+- Debug mode provides detailed execution traces
+
+## Integration Options
+- REST API for web applications
+- Direct agent calls for custom workflows
+- MCP protocol for tool integration
+- Batch processing capabilities
+
+## Maintenance
+- Regular updates to rule definitions
+- Monitoring of API response times
+- Log analysis for system optimization
+- Backup and recovery procedures
